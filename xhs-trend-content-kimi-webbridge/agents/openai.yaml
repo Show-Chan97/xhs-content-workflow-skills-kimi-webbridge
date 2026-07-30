@@ -1,0 +1,4 @@
+interface:
+  display_name: "小红书趋势采集与内容创作（Kimi WebBridge）"
+  short_description: "通过 Kimi WebBridge 采集小红书趋势并生成有事实边界的内容草稿"
+  default_prompt: "使用 $xhs-trend-content-kimi-webbridge 先检查 Kimi WebBridge 环境并按需引导安装，再逐步完成业务设置；在我确认执行后采集趋势并生成内容草稿。"

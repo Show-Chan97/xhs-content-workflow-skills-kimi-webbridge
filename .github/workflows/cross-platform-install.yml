@@ -1,0 +1,61 @@
+name: Validate and install
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate Skills and contracts
+        run: |
+          python3 scripts/validate_skill_structure.py
+          python3 scripts/validate_text_encoding.py
+          python3 scripts/validate_client_onboarding.py
+          python3 scripts/validate_kimi_webbridge_contract.py
+          python3 scripts/validate_kimi_installation.py
+          python3 scripts/test_first_run_scenarios.py
+          python3 scripts/validate_business_contracts.py
+          python3 scripts/validate_lark_cli_policy.py
+      - name: Validate non-overwriting installer
+        run: |
+          bash -n install.sh
+          bash -n scripts/test_install.sh
+          ./scripts/test_install.sh
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate Skills and contracts
+        run: |
+          python scripts/validate_skill_structure.py
+          python scripts/validate_text_encoding.py
+          python scripts/validate_client_onboarding.py
+          python scripts/validate_kimi_webbridge_contract.py
+          python scripts/validate_kimi_installation.py
+          python scripts/test_first_run_scenarios.py
+          python scripts/validate_business_contracts.py
+          python scripts/validate_lark_cli_policy.py
+      - name: Install with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP "codex-home-ps51"
+          .\install.ps1 all
+          $installed = @(Get-ChildItem -LiteralPath (Join-Path $env:CODEX_HOME "skills") -Filter SKILL.md -File -Recurse)
+          if ($installed.Count -ne 3) { throw "Expected 3 installed skills, found $($installed.Count)." }
+      - name: Install with PowerShell 7
+        shell: pwsh
+        run: |
+          $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP "codex-home-ps7"
+          .\install.ps1 all
+          $installed = @(Get-ChildItem -LiteralPath (Join-Path $env:CODEX_HOME "skills") -Filter SKILL.md -File -Recurse)
+          if ($installed.Count -ne 3) { throw "Expected 3 installed skills, found $($installed.Count)." }
