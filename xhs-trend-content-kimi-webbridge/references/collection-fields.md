@@ -3,7 +3,7 @@
 ## 执行步骤
 
 1. 开始浏览前完整读取 [kimi-webbridge-operations.md](kimi-webbridge-operations.md)，验证 Kimi WebBridge 状态并固定本次唯一 `session` 与任务标签组。
-2. 按已确认关键词搜索，优先查看符合时间范围的公开结果。
+2. 按已确认关键词逐个搜索。每次提交关键词后都先点击“筛选”，设置该关键词的排序方式、发布时间、笔记类型等已确认条件，再核对页面可见状态。只有状态为 `VERIFIED` 才读取候选；`FILTER_NOT_VERIFIED` 时停止该关键词，不得采集未核验结果。
 3. 按 `note_id` 去重；无法取得时以规范 URL 作临时键并标记。
 4. 只保留达到互动门槛且基本信息可确认的笔记。
 5. 每次进入详情页前保存搜索 URL 与候选位置，核验后回到保存位置；中断时保存已采 `note_id`、关键词进度、session 和最后成功动作，再从未完成位置续采。
@@ -24,6 +24,12 @@ browser_run:
   last_successful_action: ""
   tabs_retained: true
   close_requested_by_user: false
+  keyword_filter_runs:
+    - keyword: ""
+      requested_filters: {}
+      applied_filters: {}
+      verification_evidence: ""
+      status: "PENDING" # PENDING | VERIFIED | FILTER_NOT_VERIFIED
 ```
 
 ## 每篇记录字段

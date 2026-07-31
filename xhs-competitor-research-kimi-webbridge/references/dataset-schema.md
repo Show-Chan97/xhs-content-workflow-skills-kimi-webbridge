@@ -11,6 +11,12 @@ research_meta:
   collection_ended_at: ""
   timezone: Asia/Shanghai
   keywords: []
+  keyword_filter_runs:
+    - keyword: ""
+      requested_filters: {}
+      applied_filters: {}
+      verification_evidence: ""
+      status: "PENDING" # PENDING | VERIFIED | FILTER_NOT_VERIFIED
   competitors: []
   inclusion_rules: []
   exclusion_rules: []

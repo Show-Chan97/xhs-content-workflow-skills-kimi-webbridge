@@ -25,7 +25,7 @@
 ## 报告结构
 
 1. 研究目标与决策问题。
-2. 采集方法、Kimi WebBridge Skill 与 daemon 版本、session、任务标签组、连接恢复、时间范围与互动口径。
+2. 采集方法、Kimi WebBridge Skill 与 daemon 版本、session、任务标签组、连接恢复、时间范围、互动口径，以及每个关键词的请求筛选、实际筛选和核验证据。
 3. 目标样本与实际样本。
 4. 数据缺失、样本偏差和执行限制。
 5. 样本整体分布。
@@ -43,15 +43,17 @@
 
 ## 飞书交付
 
-1. 完整读取 [feishu-cli-policy.md](feishu-cli-policy.md) 及当前环境的 `lark-doc`、`lark-shared` 说明；所有飞书读取、写入和回读只使用 `lark-cli`。
-2. 验证目标地址、权限和写入方式。
-3. 默认新增章节或新文档；覆盖既有章节必须单独获得明确授权。
-4. 报告标题是否标记“采集受限”由实际运行情况决定。
+1. 完整读取 [feishu-cli-policy.md](feishu-cli-policy.md)、[feishu-report-delivery.md](feishu-report-delivery.md) 及当前环境的 `lark-doc`、`lark-im`、`lark-shared` 说明；所有飞书文档与消息动作只使用 `lark-cli`。
+2. 只有用户对研究确认单回复“确认执行”后，才执行文档或通知动作。
+3. `existing`：验证已确认地址和权限，默认新增本次研究章节；覆盖既有章节必须单独确认。`create_new`：使用 `lark-cli docs +create --as user` 创建确认标题的文档并写入完整报告，不用机器人身份创建。
+4. 报告标题是否标记“采集受限”由实际运行情况决定；正文包含唯一 `report_run_id`、实际样本量和每关键词筛选核验摘要。
 5. 写入失败时保留本地报告和数据，明确说明尚未同步。
-6. 写入后通过 `lark-cli` 回读目标章节并核对标题、样本数和核心表格。
+6. 写入后通过 `lark-cli docs +fetch --as user` 回读目标章节并核对标题、`report_run_id`、样本数和核心表格；未核验不得发送通知。
+7. 回读成功后，使用 `lark-cli im +messages-send --as bot`、确认模板和稳定的 `--idempotency-key` 通知已确认对象。只有返回 `message_id` 才声明通知成功。
+8. 文档已回读但机器人通知失败时标记 `NOTIFICATION_FAILED` 和 `PARTIAL_COMPLETE`，提供文档链接，不得声称整体完全成功或盲目重复发送。
 
 ## 完成或中断报告
 
-完成时报告：目标类型与数量、实际达标量、候选浏览量、失败/跳过数、批次数、缺失率、Kimi WebBridge 版本、session、任务标签组与保留状态、连接恢复、风控限制、本地文件、飞书链接和复核状态。
+完成时报告：目标类型与数量、实际达标量、候选浏览量、失败/跳过数、批次数、每关键词筛选核验、缺失率、Kimi WebBridge 版本、session、任务标签组与保留状态、连接恢复、风控限制、本地文件、飞书链接、复核状态、通知状态和 `message_id`。
 
 中断时报告：检查点位置、已采 `note_id` 数、最后成功批次、Kimi WebBridge 版本、session、任务标签组、中断原因和继续条件。不得宣称目标样本已经全部完成。

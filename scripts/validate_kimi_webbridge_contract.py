@@ -37,6 +37,13 @@ REQUIRED_OPS_MARKERS = (
     "只有用户明确要求关闭时",
     "close_session",
     "多个副本",
+    "每个关键词都必须重新执行筛选门禁",
+    "点击“筛选”",
+    "只有筛选状态核验通过后",
+    "FILTER_NOT_VERIFIED",
+    "requested_filters",
+    "applied_filters",
+    "verification_evidence",
 )
 REQUIRED_SKILL_MARKERS = (
     "references/kimi-webbridge-installation.md",
@@ -49,6 +56,8 @@ REQUIRED_SKILL_MARKERS = (
     "不自动",
     "确认安装",
     "确认执行",
+    "点击“筛选”",
+    "每次提交关键词后",
 )
 FORBIDDEN_MARKERS = (
     "Codex Chrome",
@@ -73,6 +82,11 @@ FORBIDDEN_MARKERS = (
     "只关闭本次",
     "标签页清理",
     "cdn.kimi.com/webbridge/install.sh",
+)
+FILTER_ORDER_MARKERS = (
+    "每次提交一个关键词后",
+    "点击“筛选”",
+    "只有筛选状态核验通过后，才读取搜索卡片发现候选",
 )
 
 
@@ -102,6 +116,13 @@ def main() -> int:
         for marker in REQUIRED_OPS_MARKERS:
             if marker not in ops_text:
                 errors.append(f"{skill_name}: operations missing {marker!r}")
+        filter_positions = [ops_text.find(marker) for marker in FILTER_ORDER_MARKERS]
+        if any(position < 0 for position in filter_positions) or filter_positions != sorted(
+            filter_positions
+        ):
+            errors.append(
+                f"{skill_name}: operations must search, open/apply/verify filters, then read candidates"
+            )
         if "adapter: kimi_webbridge" not in aggregate and "browser_adapter: kimi_webbridge" not in aggregate:
             errors.append(f"{skill_name}: missing single-value kimi_webbridge adapter record")
 
