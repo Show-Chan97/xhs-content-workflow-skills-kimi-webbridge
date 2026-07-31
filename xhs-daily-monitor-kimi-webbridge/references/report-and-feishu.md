@@ -1,9 +1,9 @@
-# 日报与飞书追加
+# 日报与飞书交付
 
 ## 日报结构
 
 1. 日期标题。默认沿用目标文档现有样式；没有可复用样式时使用 `YYYY-MM-DD 样本结果`。
-2. 采集口径：执行时间与时区、关键词、搜索排序实际状态、时间窗口、回补情况、互动门槛、详情页预算、实际数量。
+2. 采集口径：执行时间与时区、关键词，以及每个关键词的请求筛选、实际生效筛选和核验证据；时间窗口、回补情况、互动门槛、详情页预算、实际数量。
 3. 结果表格。
 4. 今日洞察。
 5. 数据限制与排除说明。
@@ -25,7 +25,7 @@
 ```xml
 <h1>YYYY-MM-DD 样本结果</h1>
 <callout emoji="📌">
-  <p><b>采集口径：</b>执行时间；关键词；真实排序状态；24 小时、7 天及更早回补；点赞或可见总互动大于等于阈值；实际样本数。</p>
+  <p><b>采集口径：</b>执行时间；关键词；每关键词请求筛选、实际筛选及核验证据；24 小时、7 天及更早回补；点赞或可见总互动大于等于阈值；实际样本数。</p>
   <p><b>字段说明：</b>互动按详情页底部可见数字记录为“赞 / 收藏 / 评论”。</p>
 </callout>
 <table>
@@ -38,19 +38,23 @@
 <p>披露样本不足、回补、部分可见、重复、排除与页面失败。</p>
 ```
 
-## 写入步骤
+## 写入、回读与通知步骤
 
-1. 完整读取 [feishu-cli-policy.md](feishu-cli-policy.md) 及当前环境的 `lark-doc`、`lark-shared` 说明；所有飞书读取和写入只使用 `lark-cli`。
-2. 用户没有提供飞书文档链接时提醒补充，并停止在确认阶段；不得以文档标题代替链接或自行确定写入目标。执行写入前读取目标文档，验证 URL、权限、既有日期标题与表格风格、当天标题及已有 `note_id`。复用格式，不复用旧数据或旧洞察。
-3. 仅允许 `append`，禁止 `overwrite`。一次运行整段追加一次，不逐篇写。
-4. 当天标题不存在时追加完整日报。
-5. 当天标题已存在时执行配置：
+1. 完整读取 [feishu-cli-policy.md](feishu-cli-policy.md)、[feishu-report-delivery.md](feishu-report-delivery.md) 及当前环境的 `lark-doc`、`lark-im`、`lark-shared` 说明；所有飞书文档与消息动作只使用 `lark-cli`。
+2. 只有用户已对包含文档方式、通知对象、消息内容和机器人身份的确认单回复“确认执行”，才进入飞书步骤。
+3. 按确认的文档方式二选一：
+   - `existing`：先读取已确认的 `docx` / `wiki` 链接，验证权限、既有日期标题与表格风格、当天标题及已有 `note_id`。复用格式，不复用旧数据或旧洞察。
+   - `create_new`：用 `lark-cli docs +create --as user` 创建确认标题的文档并写入本次日报；长日报可先建骨架再串行补全。保存返回的文档链接，创建空骨架不等于完成写入。
+4. 已有文档默认只允许 `append`，禁止 `overwrite`；一次运行整段追加一次，不逐篇写。新建文档按当前 `lark-doc` 创建工作流写入完整日报，也不得改用机器人身份创建。
+5. 已有文档当天标题不存在时追加完整日报。
+6. 已有文档当天标题已存在时执行配置：
    - `skip`：不写。
    - `append_new_only`：剔除已有 `note_id`，只追加“补充 HH:mm”；无新笔记则不写。
    - `append_timed_supplement`：追加带时间的补充章节，仍先去重。
-6. 动态内容中的 `&`、`<`、`>` 及 URL 查询参数必须 XML 转义；追加块以目标文档既有日期标题层级开始，不写 `<title>`。
-7. 同时检查 CLI 退出码、顶层 `ok`、返回的 `result`、`updated_blocks_count` 和 `warnings`。只有退出码为 0、`ok == true`，且结果为 `success` 或经核实的 `partial_success` 时才可报告写入结果。
-8. 写入后再次通过 `lark-cli` 读取新增标题或文末片段。无法验证时明确写“已提交写入但未完成复核”。
+7. 动态内容中的 `&`、`<`、`>` 及 URL 查询参数必须 XML 转义；已有文档的追加块以既有日期标题层级开始，不写 `<title>`。报告正文写入唯一 `report_run_id`。
+8. 同时检查 CLI 退出码、顶层 `ok`、返回的 `result`、`updated_blocks_count` 和 `warnings`。只有退出码为 0、`ok == true`，且结果为 `success` 或经核实的 `partial_success` 时才可继续。
+9. 写入后通过 `lark-cli docs +fetch --as user` 回读，核对日期标题、`report_run_id`、实际样本量和结果表。无法验证时标记 `LARK_WRITE_UNVERIFIED`，明确写“已提交写入但未完成复核”，不得发送机器人通知。
+10. 回读成功后，按确认模板调用 `lark-cli im +messages-send --as bot` 通知已确认对象，复用稳定的 `--idempotency-key`。只有响应返回 `message_id` 才算通知成功；失败时保留文档链接并标记 `NOTIFICATION_FAILED`、`PARTIAL_COMPLETE`，不盲目重复发送。
 
 CLI 语义示例：
 
@@ -59,6 +63,13 @@ lark-cli docs +update --api-version v2 --as user \
   --doc "客户确认的文档 URL" \
   --command append \
   --content "生成并正确转义的 XML"
+
+lark-cli docs +create --as user \
+  --content "含确认标题、report_run_id 和完整日报的 XML"
+
+lark-cli im +messages-send --as bot --user-id "已确认并解析的 open_id" \
+  --markdown "已确认模板渲染出的消息" \
+  --idempotency-key "xhs-report-<run_id>"
 ```
 
 ## 完成回报
@@ -77,6 +88,9 @@ session / 任务标签组：
 重复 / 排除 / 失败数量：
 互动口径及部分可见数量：
 飞书写入状态：成功 / 部分成功 / 未写入
+飞书回读状态：已核验 / 未核验
 飞书文档链接：
+机器人通知状态：已发送 / 未发送 / 失败
+机器人消息 ID：
 限制与下次建议：
 ```

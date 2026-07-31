@@ -25,6 +25,13 @@ COMMON_MARKERS = (
     "不可见",
     "不索取密码",
     "lark-cli",
+    "每个关键词",
+    "FILTER_NOT_VERIFIED",
+    "新建文档",
+    "回读成功后",
+    "机器人通知",
+    "message_id",
+    "PARTIAL_COMPLETE",
 )
 SPECIFIC_MARKERS = {
     "xhs-trend-content-kimi-webbridge": (
@@ -81,6 +88,16 @@ def main() -> int:
             errors.append(f"{skill_name}: missing pre-execution no-browse gate")
         if "每轮最多询问 3 个" not in skill_text:
             errors.append(f"{skill_name}: missing at-most-three-questions rule")
+        if "COMPLETE" not in skill_text or not any(
+            marker in skill_text
+            for marker in (
+                "所有关键词筛选状态均为 `VERIFIED`",
+                "所有关键词筛选均为 `VERIFIED`",
+            )
+        ):
+            errors.append(
+                f"{skill_name}: COMPLETE must require all confirmed keyword filters to be VERIFIED"
+            )
         if not any(marker in aggregate for marker in ("不互动", "不点赞")):
             errors.append(f"{skill_name}: missing no-interaction boundary")
         if not any(marker in aggregate for marker in ("不发布", "不自动发布")):

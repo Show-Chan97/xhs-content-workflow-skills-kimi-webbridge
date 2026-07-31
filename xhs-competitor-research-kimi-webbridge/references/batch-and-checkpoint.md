@@ -4,7 +4,7 @@
 
 1. 开始浏览前完整读取 [kimi-webbridge-operations.md](kimi-webbridge-operations.md)，验证 Kimi WebBridge 状态并固定研究的唯一 `session` 与任务标签组。
 2. 首次 `navigate` 使用 `newTab:true`，后续在同一标签页串行打开搜索和详情；报错时先保存检查点并按错误原文分类，不调用其他浏览器控制工具。
-3. 按已确认关键词逐个搜索，串行低频打开公开详情页。
+3. 按已确认关键词逐个搜索。每次提交关键词后都重新点击“筛选”，设置该关键词已确认的排序方式、发布时间、笔记类型等条件并核验页面可见状态；只有 `VERIFIED` 才读取候选。`FILTER_NOT_VERIFIED` 时保存检查点并停止该关键词，不得采集未核验结果。
 4. 按 `note_id` 去重；无法取得时用规范 URL 临时去重并标记。
 5. 提取已确认字段；互动数部分可见时记录原始值、可见小计和缺失项，不估算隐藏值。
 6. 每完成一个批次立即保存结构化样本、失败记录、当前达标数和下一批起点。
@@ -31,6 +31,12 @@ checkpoint:
   close_requested_by_user: false
   keywords_completed: []
   current_keyword: ""
+  current_keyword_filters:
+    requested: {}
+    applied: {}
+    verification_evidence: ""
+    status: "PENDING" # PENDING | VERIFIED | FILTER_NOT_VERIFIED
+  keyword_filter_runs: []
   next_start: ""
   candidate_pages_seen: 0
   qualified_note_ids: []

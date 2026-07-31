@@ -4,8 +4,8 @@
 
 1. 完整读取 [kimi-webbridge-operations.md](kimi-webbridge-operations.md)，验证 Kimi WebBridge 状态，建立唯一 `session` 和中文任务标签组。
 2. 首次 `navigate` 使用 `newTab:true`；后续在同一标签页串行打开搜索和详情页面，不借用或操作用户其他页面。
-3. 进入详情页前保存搜索 URL、排序和候选位置；核验后导航回保存位置。中断时保存已采 `note_id`、关键词进度、session 和最后成功动作，再从未完成位置续采。
-4. 按确认单固定搜索词顺序。搜索页优先选择“最新”；若页面没有该排序、切换失败或实际结果明显不是按时间排列，记录真实排序状态，不得声称使用了“最新”。
+3. 进入详情页前保存搜索 URL、已核验筛选状态和候选位置；核验后导航回保存位置。中断时保存已采 `note_id`、关键词进度、筛选证据、session 和最后成功动作，再从未完成位置续采。
+4. 按确认单固定搜索词顺序。每次提交关键词后都重新点击“筛选”，设置并核验该关键词的排序方式、发布时间和笔记类型。即使条件为“不限”也不跳过；页面没有对应条件、切换失败或无法核验时标记 `FILTER_NOT_VERIFIED` 并停止该关键词，不读取候选。
 
 ## 时间层
 
@@ -60,6 +60,12 @@ run_meta:
   tabs_retained: true
   close_requested_by_user: false
   keywords: []
+  keyword_filter_runs:
+    - keyword: ""
+      requested_filters: {}
+      applied_filters: {}
+      verification_evidence: ""
+      status: "PENDING" # PENDING | VERIFIED | FILTER_NOT_VERIFIED
   primary_window: ""
   fallback_used: ""
   interaction_rule: ""

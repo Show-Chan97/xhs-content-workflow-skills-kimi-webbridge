@@ -1,4 +1,4 @@
 interface:
   display_name: "小红书每日监控与飞书日报（Kimi WebBridge）"
   short_description: "通过 Kimi WebBridge 监控小红书主题并追加经核验的飞书日报"
-  default_prompt: "使用 $xhs-daily-monitor-kimi-webbridge 先检查 Kimi WebBridge 环境并按需引导安装，再逐步完成业务设置；在我确认执行后采集并生成飞书日报。"
+  default_prompt: "使用 $xhs-daily-monitor-kimi-webbridge 先检查 Kimi WebBridge 环境并按需引导安装，再逐步确认关键词筛选、已有或新建飞书文档和机器人通知；在我确认执行后逐词筛选采集、写入回读并通知。"

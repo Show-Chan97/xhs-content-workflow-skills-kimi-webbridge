@@ -20,6 +20,7 @@ jobs:
           python3 scripts/validate_kimi_webbridge_contract.py
           python3 scripts/validate_kimi_installation.py
           python3 scripts/test_first_run_scenarios.py
+          python3 scripts/test_filter_and_feishu_delivery_scenarios.py
           python3 scripts/validate_business_contracts.py
           python3 scripts/validate_lark_cli_policy.py
       - name: Validate non-overwriting installer
@@ -43,6 +44,7 @@ jobs:
           python scripts/validate_kimi_webbridge_contract.py
           python scripts/validate_kimi_installation.py
           python scripts/test_first_run_scenarios.py
+          python scripts/test_filter_and_feishu_delivery_scenarios.py
           python scripts/validate_business_contracts.py
           python scripts/validate_lark_cli_policy.py
       - name: Install with Windows PowerShell 5.1

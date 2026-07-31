@@ -1,6 +1,6 @@
 ---
 name: xhs-competitor-research-kimi-webbridge
-description: 通过 Kimi WebBridge 围绕业务决策、关键词、竞品范围和样本标准，低频分批采集小红书公开笔记，建立可续采的结构化样本，并完成内容分层、爆款因子、用户需求和策略分析。首次使用时先检查 Kimi WebBridge Local Agent Skill、本地服务和浏览器扩展，缺失时按官网路径协助安装，再以面向客户的分轮交互完成研究设置。用于用户明确要求 Kimi WebBridge 版本的新品立项、赛道研究、竞品复盘及月度或季度策略研究；不用于每日简报或直接生成日更内容。
+description: 通过 Kimi WebBridge 围绕业务决策、关键词、竞品范围和样本标准，每次关键词搜索后强制设置并核验筛选条件，再低频分批采集小红书公开笔记，建立可续采的结构化样本，完成策略分析并将报告写入已有或新建的飞书云文档后由机器人通知。首次使用时先检查 Kimi WebBridge Local Agent Skill、本地服务和浏览器扩展，缺失时按官网路径协助安装，再以面向客户的分轮交互完成研究设置。用于用户明确要求 Kimi WebBridge 版本的新品立项、赛道研究、竞品复盘及月度或季度策略研究；不用于每日简报或直接生成日更内容。
 ---
 
 # 小红书批量竞品研究（Kimi WebBridge）
@@ -9,11 +9,11 @@ description: 通过 Kimi WebBridge 围绕业务决策、关键词、竞品范围
 
 1. 每次调用先完整读取 [references/kimi-webbridge-installation.md](references/kimi-webbridge-installation.md)，做只读环境预检。若 Kimi WebBridge Local Agent Skill、本地服务或浏览器扩展未就绪，先完成独立的安装确认、客户侧扩展安装和复检；此阶段不得打开小红书。
 2. 环境健康后，首次使用或信息不完整时读取 [references/client-onboarding.md](references/client-onboarding.md)，用客户能理解的业务语言确认决策问题，再定义样本。
-3. 输出【已识别】【需要确认】【暂用默认值】，每轮最多询问 3 个关键问题；完成后先生成【客户配置卡】，再读取 [references/intake-and-sample-definition.md](references/intake-and-sample-definition.md) 生成【研究执行确认单】。
-4. 未收到明确的“确认执行”前，不批量浏览、不创建定时任务、不写入飞书。
-5. 确认后完整读取 [references/kimi-webbridge-operations.md](references/kimi-webbridge-operations.md)，固定唯一 Kimi WebBridge session，再按 [references/batch-and-checkpoint.md](references/batch-and-checkpoint.md) 串行低频、分批采集并保存检查点。
+3. 输出【已识别】【需要确认】【暂用默认值】，每轮最多询问 3 个关键问题；完成后先生成【客户配置卡】，再读取 [references/intake-and-sample-definition.md](references/intake-and-sample-definition.md) 生成【研究执行确认单】。确认单必须展示每个关键词的筛选条件、飞书已有/新建方式、通知对象、通知内容和机器人身份。
+4. 未收到明确的“确认执行”前，不批量浏览、不创建定时任务、不新建或写入飞书文档，也不发送机器人通知。
+5. 确认后完整读取 [references/kimi-webbridge-operations.md](references/kimi-webbridge-operations.md)，固定唯一 Kimi WebBridge session。每次提交关键词后点击“筛选”，设置并核验已确认条件；核验通过后再按 [references/batch-and-checkpoint.md](references/batch-and-checkpoint.md) 串行低频、分批采集并保存检查点。
 6. 按 [references/dataset-schema.md](references/dataset-schema.md) 保存结构化样本、失败记录和数据质量信息。
-7. 全部批次结束或中断后，按 [references/analysis-and-report.md](references/analysis-and-report.md) 清洗、分析和交付；涉及飞书时先完整读取 [references/feishu-cli-policy.md](references/feishu-cli-policy.md)，只通过 `lark-cli` 执行。
+7. 全部批次结束或中断后，按 [references/analysis-and-report.md](references/analysis-and-report.md) 清洗、分析和交付；飞书报告交付前完整读取 [references/feishu-cli-policy.md](references/feishu-cli-policy.md) 和 [references/feishu-report-delivery.md](references/feishu-report-delivery.md)，只通过 `lark-cli` 执行。已有文档写入后回读；没有指定文档时在确认后新建。回读成功后才由机器人通知。
 
 ## 研究原则
 
@@ -38,6 +38,7 @@ description: 通过 Kimi WebBridge 围绕业务决策、关键词、竞品范围
 - daemon 连接拒绝时只允许 `start` 一次并重试一次；仍失败、扩展未连接或版本不匹配时保存检查点并停止，不自动停止或重启 daemon，也不切换工具。
 - 明确的浏览器、网络、组织、域名或平台策略拒绝，以及登录墙、验证码和风控，均为停止条件。
 - 飞书操作不得改用浏览器、连接器或直接 API，仍只通过 `lark-cli`。
+- 交互设置阶段必须询问报告是否有指定飞书云文档；没有时确认新文档标题。还要确认机器人通知对象、消息内容和发送身份。
 
 ## 规模判断
 
@@ -54,8 +55,8 @@ description: 通过 Kimi WebBridge 围绕业务决策、关键词、竞品范围
 - 面向客户显示“设置中、等待确认、分批采集中、报告整理中、需要客户操作、已完成”等自然语言，不单独抛出内部状态码或检查点路径。
 - 新任务无法保证自动继承旧设置；完成后输出可复制的【客户配置卡】，不声称已经永久保存。
 
-安装授权与业务授权相互独立：“确认安装”只授权已展示的官网安装动作；“确认执行”只授权研究确认单内的采集和交付，不授权安装、更新或重装依赖。
+安装授权与业务授权相互独立：“确认安装”只授权已展示的官网安装动作；“确认执行”只授权研究确认单内的采集、文档新建/写入和机器人通知，不授权安装、更新或重装依赖。
 
 ## 完成标准
 
-交付必须包括实际达标样本量、失败与跳过数、执行批次、数据缺失、限制、Kimi WebBridge session、任务标签组保留状态、报告位置和飞书状态。中断时保留检查点，并说明最后成功批次与继续条件。
+交付必须包括实际达标样本量、失败与跳过数、执行批次、每关键词筛选核验、数据缺失、限制、Kimi WebBridge session、任务标签组保留状态、报告位置、飞书回读状态和机器人 `message_id`。只有本次确认范围内所有关键词筛选均为 `VERIFIED`，且文档回读与通知都成功，才能标记 `COMPLETE`；任一关键词为 `FILTER_NOT_VERIFIED` 或通知失败时最多标记 `PARTIAL_COMPLETE` 或 `BLOCKED`。中断时保留检查点，并说明最后成功批次与继续条件。
