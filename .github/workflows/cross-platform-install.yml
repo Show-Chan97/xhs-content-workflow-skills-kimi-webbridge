@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Install validation dependencies
+        run: python3 -m pip install openpyxl
       - name: Validate Skills and contracts
         run: |
           python3 scripts/validate_skill_structure.py
@@ -23,6 +25,7 @@ jobs:
           python3 scripts/test_filter_and_feishu_delivery_scenarios.py
           python3 scripts/validate_business_contracts.py
           python3 scripts/validate_lark_cli_policy.py
+          python3 scripts/validate_competitor_attachment_analysis.py
       - name: Validate non-overwriting installer
         run: |
           bash -n install.sh
@@ -36,7 +39,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Install validation dependencies
+        run: python -m pip install openpyxl
       - name: Validate Skills and contracts
+        shell: bash
         run: |
           python scripts/validate_skill_structure.py
           python scripts/validate_text_encoding.py
@@ -47,6 +53,7 @@ jobs:
           python scripts/test_filter_and_feishu_delivery_scenarios.py
           python scripts/validate_business_contracts.py
           python scripts/validate_lark_cli_policy.py
+          python scripts/validate_competitor_attachment_analysis.py
       - name: Install with Windows PowerShell 5.1
         shell: powershell
         run: |

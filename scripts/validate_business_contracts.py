@@ -53,6 +53,11 @@ SPECIFIC_MARKERS = {
         "回读",
     ),
     "xhs-competitor-research-kimi-webbridge": (
+        "附件直读模式",
+        "ATTACHMENT_REQUIRED",
+        "以下分析仅根据本次附件",
+        "scripts/analyze_attachment.py",
+        "不启动浏览器",
         "候选浏览量",
         "最终有效样本量",
         "每完成一个批次立即保存",
@@ -113,6 +118,48 @@ def main() -> int:
         for marker in SPECIFIC_MARKERS[skill_name]:
             if marker not in aggregate:
                 errors.append(f"{skill_name}: missing workflow marker {marker!r}")
+
+        if skill_name == "xhs-competitor-research-kimi-webbridge":
+            attachment_route = skill_text.find(
+                "references/attachment-input-and-evidence.md"
+            )
+            kimi_preflight = skill_text.find(
+                "references/kimi-webbridge-installation.md"
+            )
+            if (
+                attachment_route < 0
+                or kimi_preflight < 0
+                or attachment_route > kimi_preflight
+            ):
+                errors.append(
+                    f"{skill_name}: attachment routing must precede every Kimi preflight"
+                )
+
+            route_boundary_markers = (
+                "不执行状态检查",
+                "不启动 Kimi WebBridge",
+                "不创建 session",
+                "不打开小红书",
+                "不得自动改为公开采集",
+            )
+            for marker in route_boundary_markers:
+                if marker not in skill_text:
+                    errors.append(
+                        f"{skill_name}: attachment route missing boundary {marker!r}"
+                    )
+
+            agent_file = skill_dir / "agents" / "openai.yaml"
+            agent_text = agent_file.read_text(encoding="utf-8")
+            attachment_prompt = agent_text.find("有附件时先审计")
+            collection_prompt = agent_text.find("先检查 Kimi WebBridge 环境")
+            if (
+                attachment_prompt < 0
+                or collection_prompt < 0
+                or attachment_prompt > collection_prompt
+            ):
+                errors.append(
+                    f"{skill_name}: default prompt must route attachments before Kimi preflight"
+                )
 
     if errors:
         print("Business contract validation failed:", file=sys.stderr)

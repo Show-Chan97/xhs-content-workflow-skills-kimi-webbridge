@@ -1,8 +1,8 @@
 # 研究定义与执行确认
 
-## 客户首次使用
+## Kimi 采集模式首次使用
 
-首次调用时先按 [kimi-webbridge-installation.md](kimi-webbridge-installation.md) 完成环境预检；依赖未就绪时先停在独立安装确认或客户扩展操作，不进入业务采集。环境健康后，信息不完整或用户要求引导时再完整读取 [client-onboarding.md](client-onboarding.md)。先用客户能理解的业务语言分轮确认研究决策和样本范围，每轮最多 3 个问题；不要向客户直接展示内部数据结构或检查点字段。信息完成后先生成【客户配置卡】，再生成研究执行确认单。
+首次进入 Kimi 采集研究模式时先按 [kimi-webbridge-installation.md](kimi-webbridge-installation.md) 完成环境预检；依赖未就绪时先停在独立安装确认或客户扩展操作，不进入业务采集。环境健康后，信息不完整或用户要求引导时再完整读取 [client-onboarding.md](client-onboarding.md)。先用客户能理解的业务语言分轮确认研究决策和样本范围，每轮最多 3 个问题；不要向客户直接展示内部数据结构或检查点字段。信息完成后先生成【客户配置卡】，再生成研究执行确认单。附件直读模式不读取本确认流程；只有明确补采时才为补采范围进入本流程。
 
 ## 必填信息
 

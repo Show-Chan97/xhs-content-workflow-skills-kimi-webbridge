@@ -66,4 +66,4 @@ for skill_name in "${selected_skills[@]}"; do
 done
 
 echo "Business Skill installation complete. Start a new Codex task to use the installed skills."
-echo "On first use, the selected Skill will check Kimi WebBridge and guide the official Local Agent and browser-extension setup if needed."
+echo "When webpage collection is requested, the selected Skill will check Kimi WebBridge and guide the official Local Agent and browser-extension setup if needed."

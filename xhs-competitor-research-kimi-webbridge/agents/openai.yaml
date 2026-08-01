@@ -1,4 +1,4 @@
 interface:
   display_name: "小红书竞品研究（Kimi WebBridge）"
-  short_description: "通过 Kimi WebBridge 分批采集小红书样本并完成竞品策略研究"
-  default_prompt: "使用 $xhs-competitor-research-kimi-webbridge 先检查 Kimi WebBridge 环境并按需引导安装，再逐步确认研究筛选、已有或新建飞书文档和机器人通知；在我确认执行后逐词筛选、分批采集、写入回读并通知。"
+  short_description: "根据附件或通过 Kimi WebBridge 采样完成证据化竞品策略研究"
+  default_prompt: "使用 $xhs-competitor-research-kimi-webbridge。有附件时先审计并只根据附件分析，不启动 Kimi；若需公开采集，先检查 Kimi WebBridge 环境并逐步确认研究设置，确认执行后再浏览、写入和通知。"
