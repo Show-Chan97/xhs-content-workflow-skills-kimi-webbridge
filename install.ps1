@@ -109,4 +109,4 @@ foreach ($skillName in $selectedSkills) {
 }
 
 Write-Host "Business Skill installation complete. Start a new Codex task to use the installed skills."
-Write-Host "On first use, the selected Skill will check Kimi WebBridge and guide the official Local Agent and browser-extension setup if needed."
+Write-Host "When webpage collection is requested, the selected Skill will check Kimi WebBridge and guide the official Local Agent and browser-extension setup if needed."

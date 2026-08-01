@@ -34,6 +34,10 @@ research_meta:
     tabs_retained: true
 notes:
   - note_id: ""
+    note_key: ""
+    source_file: ""
+    source_sheet: ""
+    source_row: null
     dedupe_key_status: verified # verified | temporary
     canonical_url: ""
     source_keywords: []
@@ -43,7 +47,14 @@ notes:
     published_at_raw: ""
     published_at_normalized: ""
     author: ""
+    account_type: ""
+    follower_count: null
     content_type: ""
+    visuals:
+      image_count: null
+      image_type: ""
+      first_image_type: ""
+      opening_3s: ""
     interactions:
       likes_raw: ""
       likes: null
@@ -51,6 +62,10 @@ notes:
       saves: null
       comments_raw: ""
       comments: null
+      shares_raw: ""
+      shares: null
+      interaction_total_raw: ""
+      interaction_total: null
       visible_subtotal: null
       is_partial: false
       qualification_status: qualified
@@ -77,5 +92,7 @@ failures:
 - 互动数据不完整的样本单独标记；精确量化分析时排除或单列。
 - 分类标准来自确认单；无法判断时用“待分类”，不强行归类。
 - 记录缺失比例、失败比例、关键词命中分布及每批质量抽检结果。
+- 账号、视觉、视频开头、分享量和总互动都是可选字段；字段缺失时关闭对应分析模块，不从正文反推。
+- 附件模式保留 `source_file`、`source_sheet`、`source_row` 和稳定 `note_key`，使每个数字与案例可回溯。
 
 原始数据与清洗后数据分开保存，不覆盖原始采集记录。
